@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sourdough Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = { theme: { extend: { colors: { paper: '#FAF9F6', ink: '#1F1F1F', wheat: '#C9A464', terra: '#B4573A' } } } };
+</script>
+<style>
+  :root {
+    /* Layout: one editorial column, tab rail under the masthead, persistent timer bar at the bottom. */
+    --paper: #FAF9F6;
+    --ink: #1F1F1F;
+    --muted: #6A655C;
+    --line: #E4DFD3;
+    --panel: #F2EEE4;
+    --wheat: #C9A464;
+    --wheat-deep: #86652B;
+    --terra: #B4573A;
+    --sage: #556F51;
+    --alert: #8E2F2F;
+    --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  html, body { height: 100%; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-body); color-scheme: light; -webkit-font-smoothing: antialiased; }
+  #root { min-height: 100%; }
+  h1, h2, h3, .display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
+  .num { font-variant-numeric: tabular-nums; }
+  .label { font-size: 0.6875rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .muted { color: var(--muted); }
+  .panel { background: var(--panel); border-radius: 4px; }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+  .rule { border-top: 1px solid var(--line); }
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 0.45rem 0.85rem; border-radius: 4px; font-size: 0.8125rem; font-weight: 500; cursor: pointer; transition: background .15s, border-color .15s; white-space: nowrap; }
+  .btn:hover { background: var(--panel); border-color: #D2CBB9; }
+  .btn-solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .btn-solid:hover { background: #3a3a3a; border-color: #3a3a3a; }
+  .btn-terra { background: var(--terra); color: #fff; border-color: var(--terra); }
+  .btn-terra:hover { background: #9c4a30; border-color: #9c4a30; }
+  .btn-danger { background: var(--alert); color: #fff; border-color: var(--alert); }
+  .btn-danger:hover { background: #742525; border-color: #742525; }
+  .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; background: #fff; overflow: hidden; }
+  .seg button { padding: 0.5rem 0.95rem; font-size: 0.875rem; font-weight: 500; border: 0; background: transparent; cursor: pointer; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .seg button:not([aria-pressed="true"]):hover { background: var(--panel); }
+  input[type=number], input[type=text], input[type=time], textarea {
+    width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0.55rem 0.65rem; font: inherit; font-size: 0.9375rem; color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  textarea { resize: vertical; line-height: 1.5; }
+  input[type=range] { width: 100%; accent-color: var(--terra); }
+  input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--terra); flex: none; margin-top: 0.15rem; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+  .rail { overflow-x: auto; scrollbar-width: thin; }
+  .tab { padding: 0.8rem 0.1rem; margin-right: 1.5rem; font-size: 0.9rem; font-weight: 500; color: var(--muted); border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; white-space: nowrap; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--terra); }
+  .daybtn { height: 2.5rem; border: 1px solid var(--line); background: #fff; font-size: 0.875rem; font-weight: 500; cursor: pointer; position: relative; border-radius: 0; margin-left: -1px; }
+  .daybtn:hover { background: var(--panel); }
+  .daybtn[aria-current="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); z-index: 1; }
+  .daybtn .tick { position: absolute; top: 3px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--sage); }
+  .pill { display: inline-block; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid currentColor; }
+  .pill-normal { color: var(--sage); } .pill-adjust { color: var(--wheat-deep); } .pill-discard { color: var(--alert); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--terra); transition: width .3s; }
+  .tl-line { position: absolute; left: 5px; top: 8px; bottom: -22px; width: 1px; background: var(--line); }
+  .tl-dot { position: absolute; left: 0; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); border: 2px solid var(--terra); }
+  @keyframes pulse-bar { 0%,100% { background-color: var(--terra); } 50% { background-color: #8c3f27; } }
+  .done-bar { animation: pulse-bar 1.6s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .done-bar { animation: none; } .bar > div { transition: none; } }
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:2rem;font-family:system-ui">Loading Sourdough Companion…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+/* ---------- Safe storage: localStorage with in-memory fallback ---------- */
+const KEY = 'sourdough-companion-v1';
+const mem = {};
+function safeGet(k) {
+  try { const v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) {}
+  return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+}
+function safeSet(k, v) {
+  mem[k] = v;
+  try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; }
+}
+function safeDel(k) {
+  delete mem[k];
+  try { window.localStorage.removeItem(k); } catch (e) {}
+}
+function storageWorks() {
+  try { const t = '__sd_probe__'; window.localStorage.setItem(t, '1'); window.localStorage.removeItem(t); return true; } catch (e) { return false; }
+}
+
+/* ---------- Helpers ---------- */
+const num = (v) => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const r0 = (n) => Math.round(n);
+const r1 = (n) => Math.round(n * 10) / 10;
+const gfmt = (n) => (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1));
+const WATER = '78–82°F (25–28°C)';
+const KITCHEN = '70–72°F (21–22°C)';
+
+function parseHM(s) { const p = String(s || '09:00').split(':').map(Number); return (p[0] || 0) * 60 + (p[1] || 0); }
+function clock(mins) {
+  const day = Math.floor(mins / 1440);
+  const mm = ((mins % 1440) + 1440) % 1440;
+  let h = Math.floor(mm / 60); const m = mm % 60;
+  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return { t: h + ':' + String(m).padStart(2, '0') + ' ' + ap, day };
+}
+function clockLabel(c) { return c.t + (c.day > 0 ? ' (+' + c.day + ' d)' : ''); }
+function rangeLabel(a, b) {
+  const x = clock(a), y = clock(b);
+  return a === b ? clockLabel(x) : clockLabel(x) + ' to ' + clockLabel(y);
+}
+function fmtHMS(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return (h > 0 ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(sec).padStart(2, '0');
+}
+function hoursLabel(mins) { const h = mins / 60; return (Math.round(h * 10) / 10) + ' h'; }
+
+const DEFAULTS = {
+  tab: 'tracker',
+  day: 1,
+  checks: {},
+  notes: {},
+  starter: { weight: 50, jar: '', current: '', ratio: '1:1:1' },
+  bread: { loaves: 1, flour: 500, hyd: 72, inoc: 20, salt: 2, count: true, seed: 20, levA: 4, mix: '09:00' },
+  timer: { target: null, total: 0, label: '' },
+  ready: {},
+  maint: { mode: 'counter', keep: 20 },
+};
+
+function merge(base, inc) {
+  if (!inc || typeof inc !== 'object') return base;
+  const out = { ...base };
+  for (const k in base) {
+    if (!(k in inc)) continue;
+    const b = base[k], v = inc[k];
+    if (b && typeof b === 'object' && !Array.isArray(b)) {
+      if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = { ...b, ...v };
+    } else if (typeof v === typeof b) out[k] = v;
+  }
+  return out;
+}
+
+/* ---------- Starter schedule (white bread flour, 70–72°F) ---------- */
+const FEED_NOTE = 'Stir until smooth, scrape the sides, move the rubber band to the new level, cover loosely.';
+function feedTasks(group, keep, disc, fl, wa) {
+  return [
+    { g: group, t: 'Discard ' + disc + ' g of starter (keep ' + keep + ' g in the jar)' },
+    { g: group, t: 'Add ' + fl + ' g Bob\'s Red Mill Artisan Bread Flour' },
+    { g: group, t: 'Add ' + wa + ' g bottled spring water at ' + WATER },
+    { g: group, t: FEED_NOTE },
+  ];
+}
+const AM = 'Morning feed';
+const PM = 'Evening feed (12 h later)';
+
+const DAYS = [
+  { n: 1, stage: 'Mix', fill: 0.20, mark: 0.20, dome: 0, bub: [4, 1.5, 2.5],
+    expect: 'A thick, smooth paste. A few tiny bubbles may show near the end of the day. No rise yet.',
+    tip: 'Clean jar, warm water and a steady 70–72°F spot matter more than anything else today.',
+    tasks: [
+      { g: 'Mix', t: 'Weigh the empty jar and enter it in the Feeding Calculator (optional but useful)' },
+      { g: 'Mix', t: 'Add 50 g Bob\'s Red Mill Artisan Bread Flour' },
+      { g: 'Mix', t: 'Add 50 g bottled spring water at ' + WATER },
+      { g: 'Mix', t: 'Stir until no dry flour remains and mark the level with a rubber band' },
+      { g: 'Mix', t: 'Cover loosely and rest at ' + KITCHEN + ' for 24 h, out of direct sun' },
+      { g: 'Log', t: 'Write the mix time in your notes below' },
+    ] },
+  { n: 2, stage: 'False rise', fill: 0.42, mark: 0.25, dome: 6, bub: [26, 2, 5],
+    expect: 'Bubbles and a quick rise. This is often a false rise from gas-producing bacteria, not yet wild yeast.',
+    tip: 'The smell can be sharp, grassy or yeasty. Feed on schedule and do not judge it yet.',
+    tasks: [
+      ...feedTasks('Feed (once today)', 50, 50, 50, 50),
+      { g: 'Observe', t: 'About 12 h later, check for bubbles on the glass and note the smell' },
+    ] },
+  { n: 3, stage: 'False rise', fill: 0.40, mark: 0.25, dome: 5, bub: [22, 2, 6],
+    expect: 'The false rise often peaks, then collapses. Smells can turn cheesy, sour or like nail polish remover.',
+    tip: 'Normal. A collapse now does not mean the starter has failed.',
+    tasks: [
+      ...feedTasks('Feed (once today)', 50, 100, 50, 50),
+      { g: 'Observe', t: 'Note the peak height against the rubber band and when it fell' },
+    ] },
+  { n: 4, stage: 'Quiet phase', fill: 0.27, mark: 0.25, dome: 0, bub: [7, 1.5, 3],
+    expect: 'Activity drops sharply. Few bubbles, almost no rise, and a thinner texture.',
+    tip: 'Start feeding twice a day, 12 h apart (for example 8 AM and 8 PM). The false-rise bacteria fade while yeast builds.',
+    tasks: [
+      ...feedTasks(AM, 50, 100, 50, 50),
+      ...feedTasks(PM, 50, 100, 50, 50),
+    ] },
+  { n: 5, stage: 'Quiet phase', fill: 0.25, mark: 0.25, dome: 0, bub: [4, 1.5, 2.5],
+    expect: 'Looks dead: flat, loose, few bubbles. The smell may be mild or like raw flour.',
+    tip: 'Keep going. Look at the sides of the jar for tiny bubbles, not only the top.',
+    tasks: [
+      ...feedTasks(AM, 50, 100, 50, 50),
+      ...feedTasks(PM, 50, 100, 50, 50),
+    ] },
+  { n: 6, stage: 'Quiet phase', fill: 0.28, mark: 0.25, dome: 1, bub: [9, 1.5, 3],
+    expect: 'A few more bubbles and a slight rise of about 10%. A faint yeasty or fruity smell may start.',
+    tip: 'If the starter looks very thick, add 5 g extra water at the next feed.',
+    tasks: [
+      ...feedTasks(AM, 50, 100, 50, 50),
+      ...feedTasks(PM, 50, 100, 50, 50),
+    ] },
+  { n: 7, stage: 'Strengthening', fill: 0.33, mark: 0.25, dome: 3, bub: [16, 2, 4],
+    expect: 'The rise returns, about 1.3 times between feeds. Bubbles are small and fairly even.',
+    tip: 'Mark the peak time. When the peak shifts earlier, the culture is gaining strength.',
+    tasks: [
+      ...feedTasks(AM, 50, 100, 50, 50),
+      ...feedTasks(PM, 50, 100, 50, 50),
+      { g: 'Observe', t: 'Note the time and height of the peak after the morning feed' },
+    ] },
+  { n: 8, stage: 'Strengthening', fill: 0.37, mark: 0.25, dome: 4, bub: [20, 2, 4.5],
+    expect: 'A rise near 1.5 times, bubbles through the body and a gentler sour smell.',
+    tip: 'Rise time and bubble size matter more than a perfect smell.',
+    tasks: [
+      ...feedTasks(AM, 50, 100, 50, 50),
+      ...feedTasks(PM, 50, 100, 50, 50),
+      { g: 'Observe', t: 'Note the time and height of the peak after the morning feed' },
+    ] },
+  { n: 9, stage: 'Strengthening', fill: 0.42, mark: 0.25, dome: 5, bub: [26, 2, 5],
+    expect: 'A rise near 1.7 times with a domed top forming. The smell turns yeasty and mildly tangy.',
+    tip: 'One more day on 1:1:1. Tomorrow the feeding ratio changes.',
+    tasks: [
+      ...feedTasks(AM, 50, 100, 50, 50),
+      ...feedTasks(PM, 50, 100, 50, 50),
+      { g: 'Observe', t: 'Note the time and height of the peak after the morning feed' },
+    ] },
+  { n: 10, stage: 'Strengthening', fill: 0.45, mark: 0.30, dome: 6, bub: [30, 2, 5.5],
+    expect: 'Now on 1:2:2 the peak arrives later, around 6–8 h. Expect about 1.5 times at first.',
+    tip: 'Use a jar of 500 mL or larger. After feeding the jar holds about 250 g.',
+    tasks: [
+      ...feedTasks(AM, 50, 200, 100, 100),
+      ...feedTasks(PM, 50, 200, 100, 100),
+      { g: 'Observe', t: 'Note the time and height of the peak after the morning feed' },
+    ] },
+  { n: 11, stage: 'Strengthening', fill: 0.50, mark: 0.30, dome: 7, bub: [34, 2, 6],
+    expect: 'A rise near 1.7 times, an even bubbly structure and a pleasant tang.',
+    tip: 'Peak time should start to feel predictable.',
+    tasks: [
+      ...feedTasks(AM, 50, 200, 100, 100),
+      ...feedTasks(PM, 50, 200, 100, 100),
+      { g: 'Observe', t: 'Note the time and height of the peak after the morning feed' },
+    ] },
+  { n: 12, stage: 'Strengthening', fill: 0.55, mark: 0.30, dome: 8, bub: [38, 2.5, 6.5],
+    expect: 'A rise near 1.8 times with a clear dome and bubbles on the sides.',
+    tip: 'If it peaks in under 4 h, you are underfeeding. Use cooler water or the 1:3:3 ratio.',
+    tasks: [
+      ...feedTasks(AM, 50, 200, 100, 100),
+      ...feedTasks(PM, 50, 200, 100, 100),
+      { g: 'Observe', t: 'Note the time and height of the peak after the morning feed' },
+    ] },
+  { n: 13, stage: 'Strengthening', fill: 0.60, mark: 0.30, dome: 9, bub: [42, 2.5, 7],
+    expect: 'It reaches about 2 times in 5–8 h with a domed, bubbly surface.',
+    tip: 'Two good doublings in a row is the signal that you are close.',
+    tasks: [
+      ...feedTasks(AM, 50, 200, 100, 100),
+      ...feedTasks(PM, 50, 200, 100, 100),
+      { g: 'Observe', t: 'Note the time and height of the peak after the morning feed' },
+    ] },
+  { n: 14, label: '14+', stage: 'Strengthening', fill: 0.66, mark: 0.30, dome: 10, bub: [48, 2.5, 7.5],
+    expect: 'Target: doubles in 4–8 h at 70–72°F, with a domed top, honeycomb bubbles and a tangy-sweet smell.',
+    tip: 'Keep repeating this day until three feeds in a row double on time, then move to the Maintenance tab.',
+    tasks: [
+      ...feedTasks(AM, 50, 200, 100, 100),
+      ...feedTasks(PM, 50, 200, 100, 100),
+      { g: 'Readiness', t: 'Doubled within 4–8 h on three feeds in a row' },
+      { g: 'Readiness', t: 'Domed top, bubbles through the jar and a tangy-sweet smell' },
+      { g: 'Readiness', t: 'Ready: switch to the Maintenance tab and plan a first bake' },
+    ] },
+];
+const STAGE_GROUPS = [
+  { name: 'Mix', span: 1 },
+  { name: 'False rise', span: 2 },
+  { name: 'Quiet phase', span: 3 },
+  { name: 'Strengthening', span: 8 },
+];
+
+/* ---------- Troubleshooter data ---------- */
+const SYMPTOMS = [
+  { id: 'nobubbles', title: 'No bubbles on Day 5', tag: 'normal',
+    cause: 'Day 4 to 6 is the quiet phase. The early bacteria have faded and yeast has not taken over yet.',
+    fix: ['Keep feeding every 12 h with 50 g flour and 50 g spring water at ' + WATER + '.', 'Check the jar at ' + KITCHEN + '. Below 68°F (20°C) progress slows, so move it near the oven light or a warm appliance (not on it).', 'Look at the glass sides for tiny bubbles. Give it until Day 10 before worrying.'] },
+  { id: 'hooch', title: 'Clear or gray liquid on top', tag: 'normal',
+    cause: 'This liquid, called hooch, is alcohol the culture makes when it is hungry. It is harmless.',
+    fix: ['Pour it off for a milder flavor, or stir it in for a tangier one.', 'Feed sooner or more often. On the fridge schedule a little hooch is expected.'] },
+  { id: 'pink', title: 'Pink or orange streaks', tag: 'discard',
+    cause: 'Streaks of pink or orange point to unwanted bacteria. This is a safety issue, not a flavor issue.',
+    fix: ['Throw the whole starter away. Do not try to save it.', 'Wash the jar and tools in hot soapy water or run them through a dishwasher.', 'Start again with fresh flour and bottled spring water.'] },
+  { id: 'mold', title: 'Fuzzy spots or dry colored patches', tag: 'discard',
+    cause: 'Fuzzy, dotted or dry patches in white, green, black, blue or pink are mold. Mold sends threads below the surface.',
+    fix: ['Discard everything, including the portion that looks clean.', 'Sanitize the jar, lid and spoon before starting over.', 'Keep the jar covered loosely and clean the rim at every feed.'] },
+  { id: 'acetone', title: 'Smells like acetone or nail polish', tag: 'adjust',
+    cause: 'The starter is hungry. It has used up its flour and is making solvent-like byproducts.',
+    fix: ['Feed it more flour: use 1:2:2 or 1:3:3 so the food lasts longer.', 'Feed more often, or keep it a little cooler than ' + KITCHEN + '.', 'The smell usually fades within two or three feeds.'] },
+  { id: 'falserise', title: 'Big rise on Day 2 to 3, then nothing', tag: 'normal',
+    cause: 'This is the classic false rise. Gas-making bacteria bloom early, then the acidic mix suppresses them before yeast arrives.',
+    fix: ['Do not restart. Continue feeding on schedule.', 'Move to twice-daily feeding from Day 4 so yeast gets steady food.'] },
+  { id: 'cheese', title: 'Smells like cheese, gym socks or sewage on Days 2 to 5', tag: 'normal',
+    cause: 'Early bacteria produce strong smells while the culture finds its balance. They pass as acidity builds.',
+    fix: ['Keep discarding down to 50 g and feeding on time.', 'The smell should move toward yeasty and sour fruit by Day 7 to 10.', 'If it never improves and you also see streaks or fuzz, discard it.'] },
+  { id: 'collapse', title: 'Rises, then collapses long before the next feed', tag: 'adjust',
+    cause: 'The starter has eaten all its food and peaked early. A fast peak means the ratio is too small for your kitchen.',
+    fix: ['Move from 1:1:1 to 1:2:2, or 1:3:3 for a 12 h gap.', 'Use the Feeding Calculator and set a Peak Check timer.', 'Aim to feed at or just after the peak, when the dome begins to flatten.'] },
+  { id: 'slow', title: 'Still not doubling after Day 14', tag: 'adjust',
+    cause: 'Usually temperature, chlorine or too little food. Cold kitchens slow growth a lot.',
+    fix: ['Keep warm feedings at ' + WATER + ' and the jar at ' + KITCHEN + '. A small cooler or oven with only the light on can help.', 'Add a spoonful of whole wheat or rye to one or two feeds for extra yeast food.', 'Stay on 1:2:2 twice daily and measure with the scale, not by eye.'] },
+  { id: 'vinegar', title: 'Sharp vinegar smell', tag: 'adjust',
+    cause: 'Acid is building because the starter has gone too long between feeds.',
+    fix: ['Feed at 1:2:2 or 1:3:3 and shorten the gap.', 'Stir in the hooch and discard more before feeding.'] },
+  { id: 'dense', title: 'Bread comes out dense or gummy', tag: 'adjust',
+    cause: 'The starter was used too early or too late, bulk was cut short, or hydration was too high for the flour.',
+    fix: ['Use the starter at its peak, 4 to 8 h after feeding.', 'Let bulk run until the dough grows 50 to 75% and feels airy.', 'Try the 68% beginner hydration preset, then step up to 72%.'] },
+];
+const TAG_LABEL = { normal: 'Normal', adjust: 'Adjust', discard: 'Discard' };
+
+const READY_ITEMS = [
+  'Starter doubled in 4–8 h at 70–72°F on three feeds in a row',
+  'Domed top with bubbles through the whole jar, not just the surface',
+  'Smell is tangy, yeasty and sweet, with no acetone or sharp vinegar',
+  'You are using it at or just past peak (4–8 h after a feed)',
+  'Levain built the night before, with the grams planned on the Bread Dough tab',
+  'Spring water warmed to 78–82°F (25–28°C) for mixing',
+  'Scale set to grams and Bob\'s Red Mill Artisan Bread Flour measured out',
+  'Dutch oven, banneton and 4 h of fridge or counter space cleared',
+];
+/* ---------- App state hook ---------- */
+function useApp() {
+  const [state, setState] = useState(() => {
+    try { const raw = safeGet(KEY); if (raw) return merge(DEFAULTS, JSON.parse(raw)); } catch (e) {}
+    return DEFAULTS;
+  });
+  const [status, setStatus] = useState('saved');
+  const [persistent, setPersistent] = useState(true);
+  const first = useRef(true);
+
+  useEffect(() => { setPersistent(storageWorks()); }, []);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    setStatus('saving');
+    const t = setTimeout(() => {
+      const ok = safeSet(KEY, JSON.stringify(state));
+      setPersistent(ok);
+      setStatus('saved');
+    }, 350);
+    return () => clearTimeout(t);
+  }, [state]);
+
+  const set = useCallback((patch) => setState((s) => ({ ...s, ...patch })), []);
+  const setIn = useCallback((key, patch) => setState((s) => ({ ...s, [key]: { ...s[key], ...patch } })), []);
+  const startTimer = useCallback((minutes, label) => {
+    setState((s) => ({ ...s, timer: { target: Date.now() + minutes * 60000, total: minutes * 60000, label } }));
+  }, []);
+  const replace = useCallback((next) => setState(merge(DEFAULTS, next)), []);
+  const reset = useCallback(() => { safeDel(KEY); setState(DEFAULTS); }, []);
+  return { state, set, setIn, startTimer, replace, reset, status, persistent };
+}
+
+/* ---------- Small shared pieces ---------- */
+function Field({ id, label, value, onChange, suffix, step, min, hint }) {
+  return (
+    <div>
+      <label htmlFor={id} className="label block mb-1.5">{label}</label>
+      <div className="relative">
+        <input id={id} type="number" inputMode="decimal" min={min} step={step || 1} value={value}
+          onChange={(e) => onChange(e.target.value)} style={suffix ? { paddingRight: '2.6rem' } : null} />
+        {suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm muted pointer-events-none">{suffix}</span>}
+      </div>
+      {hint && <p className="text-xs muted mt-1.5">{hint}</p>}
+    </div>
+  );
+}
+function Seg({ options, value, onChange, label }) {
+  return (
+    <div className="seg" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+function SectionHead({ eyebrow, title, children }) {
+  return (
+    <div className="mb-6">
+      {eyebrow && <p className="label mb-1.5">{eyebrow}</p>}
+      <h2 className="text-3xl sm:text-4xl leading-tight">{title}</h2>
+      {children && <p className="muted mt-2 max-w-2xl text-[0.95rem] leading-relaxed">{children}</p>}
+    </div>
+  );
+}
+
+/* ---------- Jar illustration ---------- */
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function Jar({ D }) {
+  const yB = 228, H = 190;
+  const yL = yB - D.fill * H;
+  const yMark = yB - D.mark * H;
+  const bubbles = useMemo(() => {
+    const rand = rng(D.n * 977 + 13);
+    const out = [];
+    const [count, rmin, rmax] = D.bub;
+    let tries = 0;
+    while (out.length < count && tries < count * 40) {
+      tries++;
+      const r = rmin + rand() * (rmax - rmin);
+      const x = 47 + r + rand() * (106 - 2 * r);
+      const topLimit = yL + 5 + r - (D.dome > 0 ? 0 : 0);
+      const y = topLimit + rand() * Math.max(2, (yB - 6 - r) - topLimit);
+      if (y > yB - 5 - r) continue;
+      let ok = true;
+      for (const b of out) { const dx = b.x - x, dy = b.y - y; if (dx * dx + dy * dy < (b.r + r + 1.2) * (b.r + r + 1.2)) { ok = false; break; } }
+      if (ok) out.push({ x, y, r });
+    }
+    return out;
+  }, [D.n, D.fill, D.dome]);
+  const marks = [];
+  for (let k = 2; k <= 3; k++) { const y = yB - k * D.mark * H; if (y > 40) marks.push({ k, y }); }
+  const body = 'M42 38 L42 214 Q42 228 56 228 L144 228 Q158 228 158 214 L158 38 Z';
+  const rise = D.fill / D.mark;
+  return (
+    <svg viewBox="0 0 230 262" role="img" className="w-full max-w-[260px] mx-auto"
+      aria-label={'Starter jar on day ' + D.n + ': fill about ' + rise.toFixed(1) + ' times the feed level, ' + (D.dome > 4 ? 'domed' : D.dome > 0 ? 'slightly domed' : 'flat') + ' top'}>
+      <defs><clipPath id="jarclip"><path d={body} /></clipPath></defs>
+      <path d={body} fill="#fff" />
+      <g clipPath="url(#jarclip)">
+        <path d={'M42 ' + yB + ' L42 ' + yL + ' Q100 ' + (yL - 2 * D.dome) + ' 158 ' + yL + ' L158 ' + yB + ' Z'} fill="#E8D3A4" />
+        <path d={'M42 ' + yL + ' Q100 ' + (yL - 2 * D.dome) + ' 158 ' + yL} fill="none" stroke="#C9A464" strokeWidth="1.2" />
+        {bubbles.map((b, i) => (
+          <circle key={i} cx={b.x} cy={b.y} r={b.r} fill="rgba(255,255,255,0.45)" stroke="rgba(255,255,255,0.9)" strokeWidth="0.8" />
+        ))}
+      </g>
+      <path d="M36 32 L164 32 M42 32 L42 214 Q42 228 56 228 L144 228 Q158 228 158 214 L158 32" fill="none" stroke="#1F1F1F" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="36" y1={yMark} x2="164" y2={yMark} stroke="#B4573A" strokeWidth="1.2" strokeDasharray="4 3" />
+      <text x="170" y={yMark + 3.5} fontSize="10" fill="#B4573A" style={{ fontFamily: 'var(--font-body)' }}>feed</text>
+      {marks.map((m) => (
+        <g key={m.k}>
+          <line x1="36" y1={m.y} x2="164" y2={m.y} stroke="#9A958A" strokeWidth="0.8" strokeDasharray="2 4" />
+          <text x="170" y={m.y + 3.5} fontSize="10" fill="#6A655C" style={{ fontFamily: 'var(--font-body)' }}>{m.k + '×'}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/* ---------- Tab 1: Starter tracker ---------- */
+function TrackerTab({ app }) {
+  const { state, set, setIn } = app;
+  const day = state.day;
+  const D = DAYS[day - 1];
+  const keyOf = (i) => 'd' + day + '-' + i;
+  const doneToday = D.tasks.filter((_, i) => state.checks[keyOf(i)]).length;
+  const totalAll = DAYS.reduce((a, d) => a + d.tasks.length, 0);
+  const doneAll = DAYS.reduce((a, d) => a + d.tasks.filter((_, i) => state.checks['d' + d.n + '-' + i]).length, 0);
+  const dayDone = (d) => d.tasks.every((_, i) => state.checks['d' + d.n + '-' + i]);
+  const pct = D.tasks.length ? (doneToday / D.tasks.length) * 100 : 0;
+  const rise = D.fill / D.mark;
+  const toggle = (i) => setIn('checks', { [keyOf(i)]: !state.checks[keyOf(i)] });
+  const note = state.notes[day] || '';
+  const addNote = (txt) => setIn('notes', { [day]: (note && !note.endsWith('\n') ? note + '\n' : note) + txt });
+
+  const groups = [];
+  D.tasks.forEach((t, i) => {
+    const last = groups[groups.length - 1];
+    if (last && last.g === t.g) last.items.push({ t: t.t, i }); else groups.push({ g: t.g, items: [{ t: t.t, i }] });
+  });
+
+  return (
+    <section aria-labelledby="tracker-h">
+      <SectionHead eyebrow="Starter tracker" title={<span id="tracker-h">Day by day, from flour and water to a bakeable starter</span>}>
+        Calibrated for Bob's Red Mill Artisan Bread Flour and a kitchen at {KITCHEN}. Everything is in grams.
+      </SectionHead>
+
+      <div className="rail pb-2 -mx-1 px-1">
+        <div style={{ width: 'max-content' }}>
+          <div className="grid mb-1" style={{ gridTemplateColumns: 'repeat(14, 46px)' }}>
+            {STAGE_GROUPS.map((g) => (
+              <div key={g.name} style={{ gridColumn: 'span ' + g.span }} className="label pr-1 truncate" title={g.name}>{g.name}</div>
+            ))}
+          </div>
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(14, 46px)' }} role="group" aria-label="Choose day">
+            {DAYS.map((d) => (
+              <button key={d.n} type="button" className="daybtn num" aria-current={d.n === day} onClick={() => set({ day: d.n })}
+                aria-label={'Day ' + (d.label || d.n) + (dayDone(d) ? ', complete' : '')}>
+                {d.label || d.n}
+                {dayDone(d) && <span className="tick" />}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-5 gap-8 mt-8">
+        <div className="md:col-span-2">
+          <p className="label mb-1">Day {D.label || D.n} · {D.stage}</p>
+          <div className="panel p-5">
+            <Jar D={D} />
+            <div className="mt-3 flex items-baseline justify-between gap-3">
+              <p className="text-sm muted">Expected peak</p>
+              <p className="display text-2xl num">≈ {rise.toFixed(1)}× <span className="text-sm muted" style={{ fontFamily: 'var(--font-body)' }}>feed level</span></p>
+            </div>
+          </div>
+          <p className="mt-4 text-[0.95rem] leading-relaxed">{D.expect}</p>
+          <p className="mt-3 text-sm leading-relaxed muted">{D.tip}</p>
+        </div>
+
+        <div className="md:col-span-3">
+          <div className="flex items-end justify-between gap-4 mb-2">
+            <h3 className="text-2xl">Today's tasks</h3>
+            <p className="text-sm muted num">{doneToday} of {D.tasks.length} done</p>
+          </div>
+          <div className="bar mb-1" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(pct)} aria-label="Today's progress"><div style={{ width: pct + '%' }} /></div>
+          <p className="text-xs muted mb-5 num">Overall: {doneAll} of {totalAll} tasks across 14 days</p>
+
+          <div className="flex flex-col gap-5">
+            {groups.map((grp, gi) => (
+              <div key={gi}>
+                <p className="label mb-2">{grp.g}</p>
+                <ul className="flex flex-col">
+                  {grp.items.map((it) => {
+                    const id = 'task-' + day + '-' + it.i;
+                    const on = !!state.checks[keyOf(it.i)];
+                    return (
+                      <li key={it.i} className="rule first:border-t-0">
+                        <label htmlFor={id} className="flex gap-3 py-2.5 cursor-pointer">
+                          <input id={id} type="checkbox" checked={on} onChange={() => toggle(it.i)} />
+                          <span className="text-[0.95rem] leading-snug" style={on ? { textDecoration: 'line-through', color: 'var(--muted)' } : null}>{it.t}</span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            <button type="button" className="btn btn-terra" onClick={() => app.startTimer(720, '12-Hour Feed')}>Start 12-hour feed timer</button>
+            <button type="button" className="btn" onClick={() => app.set({ tab: 'feed' })}>Open feeding calculator</button>
+          </div>
+
+          <div className="mt-8">
+            <label htmlFor={'notes-' + day} className="label block mb-1.5">Daily notes · day {D.label || D.n}</label>
+            <textarea id={'notes-' + day} rows={4} value={note} placeholder="Aroma, rise time, peak height, anything odd…"
+              onChange={(e) => setIn('notes', { [day]: e.target.value })} />
+            <div className="flex flex-wrap gap-2 mt-2">
+              {['Aroma: ', 'Rise: ', 'Peak at: ', 'Bubbles: '].map((c) => (
+                <button key={c} type="button" className="btn btn-sm" onClick={() => addNote(c)}>{c.replace(': ', '')}</button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 flex justify-between gap-3">
+            <button type="button" className="btn" disabled={day <= 1} style={day <= 1 ? { opacity: 0.4, cursor: 'default' } : null} onClick={() => set({ day: day - 1 })}>Previous day</button>
+            <button type="button" className="btn btn-solid" disabled={day >= 14} style={day >= 14 ? { opacity: 0.4, cursor: 'default' } : null} onClick={() => set({ day: day + 1 })}>Next day</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Tab 2: Feeding calculator ---------- */
+const RATIOS = {
+  '1:1:1': { a: 1, peak: '4–6 h', hours: 4 },
+  '1:2:2': { a: 2, peak: '6–8 h', hours: 6 },
+  '1:3:3': { a: 3, peak: '8–12 h', hours: 8 },
+};
+function FeedTab({ app }) {
+  const { state, setIn } = app;
+  const S = state.starter;
+  const R = RATIOS[S.ratio] || RATIOS['1:1:1'];
+  const a = R.a;
+  const s = num(S.weight), j = num(S.jar), cur = num(S.current);
+  const flour = s * a, water = s * a, total = s * (1 + 2 * a);
+  const hasJar = j > 0;
+  const base = hasJar ? j : 0;
+  const rows = [
+    { k: 'Starter', add: s, reads: base + s },
+    { k: 'Flour', add: flour, reads: base + s + flour, note: "Bob's Red Mill Artisan Bread Flour" },
+    { k: 'Water', add: water, reads: base + s + flour + water, note: 'Bottled spring water, ' + WATER },
+  ];
+  const discard = cur > 0 ? Math.max(0, cur - (base + s)) : null;
+
+  return (
+    <section aria-labelledby="feed-h">
+      <SectionHead eyebrow="Feeding calculator" title={<span id="feed-h">What to weigh at every step</span>}>
+        Enter the starter you keep. Add your empty jar weight to see the exact number your scale should read after each ingredient.
+      </SectionHead>
+
+      <div className="grid md:grid-cols-5 gap-8">
+        <div className="md:col-span-2 flex flex-col gap-5">
+          <div>
+            <p className="label mb-2">Feeding ratio (starter : flour : water)</p>
+            <Seg label="Feeding ratio" value={S.ratio} onChange={(v) => setIn('starter', { ratio: v })}
+              options={Object.keys(RATIOS).map((k) => ({ value: k, label: k }))} />
+          </div>
+          <Field id="starter-w" label="Starter to keep" suffix="g" min="0" value={S.weight} onChange={(v) => setIn('starter', { weight: v })} />
+          <div className="flex flex-wrap gap-2 -mt-2">
+            {[20, 30, 50, 100].map((v) => <button key={v} type="button" className="btn btn-sm num" onClick={() => setIn('starter', { weight: v })}>{v} g</button>)}
+          </div>
+          <Field id="jar-w" label="Empty jar weight (optional)" suffix="g" min="0" value={S.jar}
+            onChange={(v) => setIn('starter', { jar: v })} hint="With the jar weight you get full scale readings. Without it, tare the jar first." />
+          <Field id="cur-w" label={hasJar ? 'Scale reading now, jar + starter (optional)' : 'Starter now in the jar (optional)'} suffix="g" min="0" value={S.current}
+            onChange={(v) => setIn('starter', { current: v })} hint="Shows how much to discard before feeding." />
+        </div>
+
+        <div className="md:col-span-3">
+          <div className="panel p-5 sm:p-6">
+            <div className="flex items-baseline justify-between gap-3 mb-4">
+              <h3 className="text-2xl">Scale targets</h3>
+              <p className="text-sm muted">{hasJar ? 'Jar on the scale, no tare' : 'Tare the empty jar to 0 g'}</p>
+            </div>
+            {discard !== null && (
+              <div className="mb-4 pb-4 border-b" style={{ borderColor: 'var(--line)' }}>
+                <p className="label mb-1">Step 0 · Discard</p>
+                <p className="text-[0.95rem]">Remove <strong className="num">{gfmt(discard)} g</strong> until the scale reads <strong className="num">{gfmt(base + s)} g</strong>.</p>
+              </div>
+            )}
+            <table className="w-full text-left">
+              <thead>
+                <tr className="label"><th className="pb-2 font-medium">Step</th><th className="pb-2 font-medium text-right">Add</th><th className="pb-2 font-medium text-right">Scale reads</th></tr>
+              </thead>
+              <tbody>
+                {rows.map((r, i) => (
+                  <tr key={r.k} className="rule">
+                    <td className="py-3 pr-2">
+                      <span className="num muted mr-2">{i + 1}</span><span className="font-medium">{r.k}</span>
+                      {r.note && <span className="block text-xs muted mt-0.5 ml-5">{r.note}</span>}
+                    </td>
+                    <td className="py-3 text-right num display text-xl">{i === 0 ? '' : '+'}{gfmt(r.add)} g</td>
+                    <td className="py-3 text-right num display text-2xl">{gfmt(r.reads)} g</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="rule mt-1 pt-4 flex flex-wrap items-baseline justify-between gap-3">
+              <p className="text-sm muted">New starter after this feed</p>
+              <p className="display text-3xl num">{gfmt(total)} g</p>
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <h3 className="text-xl mb-3">What to expect at {KITCHEN}</h3>
+            <div className="box overflow-hidden">
+              {Object.keys(RATIOS).map((k) => (
+                <div key={k} className="flex items-center justify-between gap-3 px-4 py-3 rule first:border-t-0" style={S.ratio === k ? { background: 'var(--panel)' } : null}>
+                  <span className="num font-medium">{k}</span>
+                  <span className="text-sm muted flex-1 text-right sm:text-left sm:pl-4">Peak in about {RATIOS[k].peak}</span>
+                  {S.ratio === k && <span className="label">Selected</span>}
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2 mt-4">
+              <button type="button" className="btn btn-terra" onClick={() => app.startTimer(R.hours * 60, R.hours + '-Hour Peak Check')}>Start {R.hours}-hour peak check</button>
+              <button type="button" className="btn" onClick={() => app.startTimer(720, '12-Hour Feed')}>Start 12-hour feed timer</button>
+            </div>
+            <p className="text-sm muted mt-4 leading-relaxed">Peak is when the dome is highest and just starting to flatten. Feed then, or a little after. Warm water at {WATER} keeps timing close to these numbers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+/* ---------- Tab 3: Bread dough calculator ---------- */
+function BreadTab({ app }) {
+  const { state, setIn, startTimer } = app;
+  const B = state.bread;
+  const loaves = Math.max(1, num(B.loaves)), flourPer = num(B.flour);
+  const hyd = num(B.hyd), inoc = num(B.inoc), saltPct = num(B.salt);
+  const F = loaves * flourPer;
+  const starter = F * inoc / 100;
+  const sFlour = B.count ? starter / 2 : 0, sWater = B.count ? starter / 2 : 0;
+  const addFlour = Math.max(0, F - sFlour);
+  const addWater = Math.max(0, F * hyd / 100 - sWater);
+  const salt = F * saltPct / 100;
+  const fR = r0(addFlour), wR = r0(addWater), sR = r0(starter), saltR = r1(salt);
+  const total = r1(fR + wR + sR + saltR);
+
+  /* Levain builder */
+  const a = B.levA, seed = num(B.seed), buffer = 10;
+  const levainNeed = sR + seed + buffer;
+  const m = Math.max(1, Math.ceil(levainNeed / (1 + 2 * a)));
+  const levFlour = m * a, levWater = m * a, levTotal = m * (1 + 2 * a);
+  const levHours = { 3: [8, 10], 4: [10, 12], 5: [12, 14] }[a];
+  const mix = parseHM(B.mix);
+  const stays = levTotal - sR;
+
+  /* Timeline */
+  const f = clamp(Math.sqrt(20 / Math.max(5, inoc)), 0.7, 1.6);
+  const bulkLo = Math.round((5.5 * 60 * f) / 5) * 5, bulkHi = Math.round((7 * 60 * f) / 5) * 5;
+  const T1 = 45;
+  const bulkEndLo = T1 + bulkLo, bulkEndHi = T1 + bulkHi;
+  const fridgeLo = bulkEndLo + 40, fridgeHi = bulkEndHi + 40;
+  const fridgeMid = Math.round((fridgeLo + fridgeHi) / 2);
+  const bakeLo = fridgeMid + 720, bakeHi = fridgeMid + 960;
+  const steps = [
+    { at: [0, 0], title: 'Autolyse', body: 'Mix ' + fR + ' g Bob\'s Red Mill flour with ' + wR + ' g spring water at ' + WATER + ' until no dry flour remains. Cover and rest 45 min.' },
+    { at: [T1, T1], title: 'Add starter and salt, start bulk', body: 'Work in ' + sR + ' g active starter and ' + gfmt(saltR) + ' g salt until even. Aim for dough at 76–78°F (24–26°C). The bulk clock starts now.' },
+    { at: [T1 + 30, T1 + 120], title: 'Four sets of stretch and folds', body: 'One set every 30 min for the first 2 h, then leave the dough alone.', timer: [30, '30-Min Stretch & Fold', 'Start 30-min timer'] },
+    { at: [bulkEndLo, bulkEndHi], title: 'Bulk fermentation ends', body: 'Look for 50–75% growth, a domed jiggly surface and bubbles at the edges. Judge by the dough, not the clock. This window is scaled to your ' + inoc + '% starter (' + hoursLabel(bulkLo) + ' to ' + hoursLabel(bulkHi) + ' of bulk).', timer: [bulkLo, 'Bulk Check', 'Timer for earliest check'] },
+    { at: [bulkEndLo + 20, bulkEndHi + 20], title: 'Pre-shape, rest, final shape', body: 'Pre-shape, rest 20 min, shape tight and seal in a floured banneton.' },
+    { at: [fridgeLo, fridgeHi], title: 'Cold proof in the fridge', body: 'Fridge at 38–40°F (3–4°C) for 12 to 16 h. Up to 24 h works and adds tang.' },
+    { at: [bakeLo - 45, bakeHi - 45], title: 'Preheat with the Dutch oven', body: 'Heat the oven and Dutch oven to 500°F (260°C) for 45 min.' },
+    { at: [bakeLo, bakeHi], title: 'Bake', body: 'Score and bake covered 20 min at 475°F (245°C), then uncovered 20 to 25 min at 450°F (230°C), until the loaf reads 205–210°F (96–99°C). Cool 1 h before slicing.' },
+  ];
+  const presets = [
+    { v: 68, k: 'Beginner', d: 'Easier to handle' },
+    { v: 72, k: 'Standard', d: 'Balanced crumb' },
+    { v: 78, k: 'Open crumb', d: 'Wet, needs folds' },
+  ];
+
+  return (
+    <section aria-labelledby="bread-h">
+      <SectionHead eyebrow="Bread dough calculator" title={<span id="bread-h">Baker's percentages, in exact grams</span>}>
+        Calibrated for Bob's Red Mill Artisan Bread Flour (about 12.7% protein) in a kitchen at {KITCHEN}.
+      </SectionHead>
+
+      <div className="grid md:grid-cols-5 gap-8">
+        <div className="md:col-span-2 flex flex-col gap-5">
+          <div className="grid grid-cols-2 gap-4">
+            <Field id="b-loaves" label="Loaves" min="1" value={B.loaves} onChange={(v) => setIn('bread', { loaves: v })} />
+            <Field id="b-flour" label="Flour per loaf" suffix="g" min="0" value={B.flour} onChange={(v) => setIn('bread', { flour: v })} />
+          </div>
+          <div>
+            <div className="flex items-baseline justify-between mb-1.5">
+              <label htmlFor="b-hyd" className="label">Hydration</label>
+              <span className="num font-medium">{hyd}%</span>
+            </div>
+            <input id="b-hyd" type="range" min="60" max="85" step="1" value={B.hyd} onChange={(e) => setIn('bread', { hyd: Number(e.target.value) })} />
+            <div className="grid grid-cols-3 gap-2 mt-2">
+              {presets.map((p) => (
+                <button key={p.v} type="button" className={'btn text-left ' + (hyd === p.v ? 'btn-solid' : '')} onClick={() => setIn('bread', { hyd: p.v })}>
+                  <span className="block num">{p.v}%</span>
+                  <span className="block text-[0.6875rem] font-normal" style={{ opacity: 0.75 }}>{p.k}</span>
+                </button>
+              ))}
+            </div>
+            {hyd >= 76 && <p className="text-xs muted mt-2">Above 75% the dough is slack. Use wet hands and keep all four fold sets.</p>}
+          </div>
+          <div>
+            <div className="flex items-baseline justify-between mb-1.5">
+              <label htmlFor="b-inoc" className="label">Starter (inoculation)</label>
+              <span className="num font-medium">{inoc}%</span>
+            </div>
+            <input id="b-inoc" type="range" min="5" max="30" step="1" value={B.inoc} onChange={(e) => setIn('bread', { inoc: Number(e.target.value) })} />
+          </div>
+          <div>
+            <div className="flex items-baseline justify-between mb-1.5">
+              <label htmlFor="b-salt" className="label">Salt</label>
+              <span className="num font-medium">{saltPct.toFixed(1)}%</span>
+            </div>
+            <input id="b-salt" type="range" min="1.5" max="2.5" step="0.1" value={B.salt} onChange={(e) => setIn('bread', { salt: Number(e.target.value) })} />
+          </div>
+          <label htmlFor="b-count" className="flex gap-3 cursor-pointer">
+            <input id="b-count" type="checkbox" checked={B.count} onChange={(e) => setIn('bread', { count: e.target.checked })} />
+            <span className="text-sm leading-snug">Count the flour and water inside the starter toward the totals (true baker's percentages)</span>
+          </label>
+        </div>
+
+        <div className="md:col-span-3">
+          <div className="panel p-5 sm:p-6">
+            <h3 className="text-2xl mb-3">Weigh into the bowl</h3>
+            <table className="w-full text-left">
+              <tbody>
+                {[
+                  ["Bob's Red Mill Artisan Bread Flour", fR, 'Fresh flour'],
+                  ['Bottled spring water', wR, 'Warm to 80°F (27°C); range ' + WATER],
+                  ['Active starter', sR, 'At or just past peak'],
+                  ['Salt', saltR, 'Fine sea salt'],
+                ].map((r, i) => (
+                  <tr key={r[0]} className={i ? 'rule' : ''}>
+                    <td className="py-3 pr-2"><span className="font-medium">{r[0]}</span><span className="block text-xs muted mt-0.5">{r[2]}</span></td>
+                    <td className="py-3 text-right num display text-2xl whitespace-nowrap">{gfmt(r[1])} g</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="rule pt-4 flex flex-wrap items-baseline justify-between gap-3">
+              <div>
+                <p className="text-sm muted">Total dough weight</p>
+                <p className="text-xs muted num">{gfmt(total / loaves)} g per loaf</p>
+              </div>
+              <p className="display text-4xl num">{gfmt(total)} g</p>
+            </div>
+            <p className="text-xs muted mt-3 leading-relaxed num">
+              Total flour {gfmt(F)} g = {gfmt(fR)} g fresh{B.count ? ' + ' + gfmt(starter / 2) + ' g in the starter' : ''} (100%). Water {gfmt(F * hyd / 100)} g in total ({hyd}%).
+              {!B.count && ' Starter is added on top of the flour and water above.'}
+            </p>
+          </div>
+
+          <div className="mt-8">
+            <div className="flex items-end justify-between flex-wrap gap-3 mb-3">
+              <h3 className="text-2xl">Levain builder</h3>
+              <div className="seg" role="group" aria-label="Levain ratio">
+                {[3, 4, 5].map((k) => <button key={k} type="button" aria-pressed={a === k} onClick={() => setIn('bread', { levA: k })}>{'1:' + k + ':' + k}</button>)}
+              </div>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4 mb-4">
+              <Field id="b-seed" label="Seed starter to keep" suffix="g" min="0" value={B.seed} onChange={(v) => setIn('bread', { seed: v })} />
+              <div>
+                <label htmlFor="b-mix" className="label block mb-1.5">Dough mix time</label>
+                <input id="b-mix" type="time" value={B.mix} onChange={(e) => setIn('bread', { mix: e.target.value || '09:00' })} />
+              </div>
+            </div>
+            <div className="box p-5">
+              <p className="text-[0.95rem] leading-relaxed">
+                The night before, keep <strong className="num">{m} g</strong> of your starter, then add <strong className="num">{levFlour} g</strong> flour and <strong className="num">{levWater} g</strong> spring water at {WATER}. That makes <strong className="num">{levTotal} g</strong> of levain.
+              </p>
+              <p className="text-sm muted mt-3 leading-relaxed num">
+                Feed between {rangeLabel(mix - levHours[1] * 60, mix - levHours[0] * 60).replace(' to ', ' and ')} so it peaks near mixing. Next morning, use {sR} g in the dough. About {stays} g stays in the jar as your seed starter, which covers your {seed} g plus a little for what sticks to the jar.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-10">
+        <h3 className="text-2xl mb-1">Baking timeline at {KITCHEN}</h3>
+        <p className="text-sm muted mb-6 max-w-2xl leading-relaxed">Times shift with the mix time above. Bulk fermentation is estimated at 5.5 to 7 h for 20% starter and scaled to your starter percentage, followed by a cold proof in the fridge.</p>
+        <ol className="flex flex-col gap-6 max-w-3xl">
+          {steps.map((st, i) => (
+            <li key={i} className="relative pl-8">
+              {i < steps.length - 1 && <span className="tl-line" />}
+              <span className="tl-dot" />
+              <p className="label num">{rangeLabel(mix + st.at[0], mix + st.at[1])}</p>
+              <h4 className="display text-xl mt-0.5">{st.title}</h4>
+              <p className="text-[0.95rem] leading-relaxed mt-1 muted">{st.body}</p>
+              {st.timer && <button type="button" className="btn btn-sm mt-2" onClick={() => startTimer(st.timer[0], st.timer[1])}>{st.timer[2]}</button>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Tab 4: Troubleshooter ---------- */
+function TroubleTab() {
+  const [open, setOpen] = useState(null);
+  const [filter, setFilter] = useState('all');
+  const list = SYMPTOMS.filter((s) => filter === 'all' || s.tag === filter);
+  return (
+    <section aria-labelledby="trouble-h">
+      <SectionHead eyebrow="Troubleshooter" title={<span id="trouble-h">What you see, why it happens, what to do</span>}>
+        Select a symptom to see the cause and the fix. Pink, orange or fuzzy growth always means start over.
+      </SectionHead>
+      <div className="mb-5">
+        <Seg label="Filter by outcome" value={filter} onChange={(v) => { setFilter(v); setOpen(null); }}
+          options={[{ value: 'all', label: 'All' }, { value: 'normal', label: 'Normal' }, { value: 'adjust', label: 'Adjust' }, { value: 'discard', label: 'Discard' }]} />
+      </div>
+      <div className="grid sm:grid-cols-2 gap-4 items-start">
+        {list.map((s) => {
+          const isOpen = open === s.id;
+          return (
+            <div key={s.id} className="box" style={isOpen ? { borderColor: 'var(--terra)' } : null}>
+              <button type="button" aria-expanded={isOpen} aria-controls={'sym-' + s.id}
+                onClick={() => setOpen(isOpen ? null : s.id)}
+                className="w-full text-left p-4 flex items-start justify-between gap-3" style={{ background: 'none', border: 0, cursor: 'pointer' }}>
+                <span>
+                  <span className={'pill pill-' + s.tag}>{TAG_LABEL[s.tag]}</span>
+                  <span className="display text-xl block mt-2 leading-snug">{s.title}</span>
+                </span>
+                <span className="num text-xl muted" aria-hidden="true">{isOpen ? '−' : '+'}</span>
+              </button>
+              {isOpen && (
+                <div id={'sym-' + s.id} className="px-4 pb-5">
+                  <div className="rule pt-4">
+                    <p className="label mb-1">Cause</p>
+                    <p className="text-[0.95rem] leading-relaxed">{s.cause}</p>
+                    <p className="label mt-4 mb-1">Fix</p>
+                    <ul className="flex flex-col gap-2">
+                      {s.fix.map((x, i) => (
+                        <li key={i} className="flex gap-3 text-[0.95rem] leading-relaxed"><span className="num muted">{i + 1}.</span><span>{x}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Tab 5: Maintenance ---------- */
+function MaintTab({ app }) {
+  const { state, setIn, startTimer } = app;
+  const M = state.maint;
+  const k = Math.max(1, num(M.keep));
+  const readyCount = READY_ITEMS.filter((_, i) => state.ready[i]).length;
+  const counter = M.mode === 'counter';
+  const guide = counter
+    ? { title: 'Counter: feed once a day', sub: 'Best if you bake weekly or more. Keeps the starter active and ready.',
+        ratio: '1:5:5', fl: k * 5, wa: k * 5,
+        steps: [
+          'Stir the starter and discard until the jar holds ' + gfmt(k) + ' g of starter.',
+          'Add ' + gfmt(k * 5) + ' g Bob\'s Red Mill Artisan Bread Flour.',
+          'Add ' + gfmt(k * 5) + ' g bottled spring water at ' + WATER + '.',
+          'Stir, mark the level, cover loosely and keep at ' + KITCHEN + '.',
+          'At 1:5:5 it peaks in about 10 to 12 h. If it falls flat well before the next feed, use 1:3:3 twice a day.',
+        ],
+        timer: [720, '12-Hour Feed'] }
+    : { title: 'Fridge: feed once a week', sub: 'Best if you bake every week or two. Fridge at 38–40°F (3–4°C).',
+        ratio: '1:2:2', fl: k * 2, wa: k * 2,
+        steps: [
+          'Discard until the jar holds ' + gfmt(k) + ' g of starter.',
+          'Add ' + gfmt(k * 2) + ' g flour and ' + gfmt(k * 2) + ' g spring water at ' + WATER + ' (1:2:2).',
+          'Let it sit at ' + KITCHEN + ' for 1 to 2 h until the first bubbles show, then cover loosely and refrigerate.',
+          'Feed it again every 7 days. A little gray hooch on top is normal: stir it in or pour it off.',
+          'Revive before baking: take it out 2 days ahead, discard to ' + gfmt(k) + ' g, and feed 1:2:2 twice, 12 h apart, until it doubles in 4 to 8 h.',
+        ],
+        timer: [240, '4-Hour Peak Check'] };
+
+  return (
+    <section aria-labelledby="maint-h">
+      <SectionHead eyebrow="Maintenance" title={<span id="maint-h">Keep it alive, and know when to bake</span>}>
+        Check readiness first, then choose a feeding routine that suits how often you bake.
+      </SectionHead>
+
+      <div className="grid md:grid-cols-2 gap-10">
+        <div>
+          <div className="flex items-end justify-between gap-3 mb-2">
+            <h3 className="text-2xl">Ready to bake?</h3>
+            <p className="text-sm muted num">{readyCount} of {READY_ITEMS.length}</p>
+          </div>
+          <div className="bar mb-4" role="progressbar" aria-valuemin="0" aria-valuemax={READY_ITEMS.length} aria-valuenow={readyCount} aria-label="Bake readiness"><div style={{ width: (readyCount / READY_ITEMS.length) * 100 + '%' }} /></div>
+          <ul className="flex flex-col">
+            {READY_ITEMS.map((t, i) => {
+              const id = 'ready-' + i; const on = !!state.ready[i];
+              return (
+                <li key={i} className="rule first:border-t-0">
+                  <label htmlFor={id} className="flex gap-3 py-2.5 cursor-pointer">
+                    <input id={id} type="checkbox" checked={on} onChange={() => setIn('ready', { [i]: !on })} />
+                    <span className="text-[0.95rem] leading-snug">{t}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+          {readyCount === READY_ITEMS.length ? (
+            <div className="panel p-4 mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm">All set. Open the dough calculator and mix.</p>
+              <button type="button" className="btn btn-terra" onClick={() => app.set({ tab: 'bread' })}>Bread dough calculator</button>
+            </div>
+          ) : (
+            <button type="button" className="btn btn-sm mt-4" onClick={() => app.set({ ready: {} })}>Clear checklist</button>
+          )}
+        </div>
+
+        <div>
+          <h3 className="text-2xl mb-3">Feeding routine</h3>
+          <div className="mb-4">
+            <Seg label="Routine" value={M.mode} onChange={(v) => setIn('maint', { mode: v })}
+              options={[{ value: 'counter', label: 'Daily on the counter' }, { value: 'fridge', label: 'Weekly in the fridge' }]} />
+          </div>
+          <div className="box p-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <h4 className="display text-xl">{guide.title}</h4>
+              <span className="num label">{guide.ratio}</span>
+            </div>
+            <p className="text-sm muted mt-1 leading-relaxed">{guide.sub}</p>
+            <div className="grid grid-cols-3 gap-3 my-5">
+              {[['Keep', k], ['Flour', guide.fl], ['Water', guide.wa]].map((c) => (
+                <div key={c[0]} className="panel p-3 text-center">
+                  <p className="label">{c[0]}</p>
+                  <p className="display text-2xl num">{gfmt(c[1])} g</p>
+                </div>
+              ))}
+            </div>
+            <ol className="flex flex-col gap-3">
+              {guide.steps.map((s, i) => (
+                <li key={i} className="flex gap-3 text-[0.95rem] leading-relaxed"><span className="num muted">{i + 1}.</span><span>{s}</span></li>
+              ))}
+            </ol>
+            <div className="mt-5 max-w-[11rem]">
+              <Field id="m-keep" label="Starter to keep" suffix="g" min="1" value={M.keep} onChange={(v) => setIn('maint', { keep: v })} />
+            </div>
+            <button type="button" className="btn btn-terra mt-4" onClick={() => startTimer(guide.timer[0], guide.timer[1])}>Start {guide.timer[1].toLowerCase()} timer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Persistent timer bar ---------- */
+const PRESETS = [
+  { label: '12-Hour Feed', min: 720 },
+  { label: '4-Hour Peak Check', min: 240 },
+  { label: '6-Hour Peak Check', min: 360 },
+  { label: '30-Min Stretch & Fold', min: 30 },
+];
+function beep() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    [0, 0.35, 0.7].forEach((t) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.25);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3);
+    });
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+function TimerBar({ app }) {
+  const { state, set, startTimer } = app;
+  const T = state.timer;
+  const [now, setNow] = useState(Date.now());
+  const [custom, setCustom] = useState('');
+  const [collapsed, setCollapsed] = useState(false);
+  const beeped = useRef(T.target && T.target <= Date.now() ? T.target : null);
+
+  useEffect(() => {
+    if (!T.target) return;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [T.target]);
+
+  const remaining = T.target ? T.target - now : 0;
+  const finished = !!T.target && remaining <= 0;
+  useEffect(() => {
+    if (finished && beeped.current !== T.target) { beeped.current = T.target; beep(); }
+  }, [finished, T.target]);
+
+  const clear = () => set({ timer: { target: null, total: 0, label: '' } });
+  const snooze = (min) => set({ timer: { target: Date.now() + min * 60000, total: min * 60000, label: T.label } });
+  const progress = T.target && T.total ? clamp(1 - remaining / T.total, 0, 1) * 100 : 0;
+  const endClock = T.target ? new Date(T.target).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+
+  return (
+    <div className="fixed bottom-0 inset-x-0 z-30" style={{ background: finished ? 'var(--terra)' : '#fff', borderTop: '1px solid var(--line)', boxShadow: '0 -6px 20px rgba(31,31,31,0.06)' }} role="region" aria-label="Feeding and peak timer">
+      <div className={'max-w-5xl mx-auto px-4 sm:px-6 ' + (finished ? 'text-white' : '')}>
+        <div className="py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex items-center gap-4 min-w-[12rem]">
+            <div>
+              <p className="label" style={finished ? { color: 'rgba(255,255,255,0.8)' } : null}>{T.target ? (finished ? 'Time is up' : T.label || 'Timer') : 'Timer'}</p>
+              <p className="display text-3xl num leading-none mt-1" aria-live="off">{T.target ? (finished ? '0:00' : fmtHMS(remaining)) : '--:--'}</p>
+            </div>
+            {T.target && (
+              <div className="text-xs leading-snug" style={{ color: finished ? 'rgba(255,255,255,0.85)' : 'var(--muted)' }}>
+                {finished ? (T.label || 'Timer') + ' finished at ' + endClock : 'Done at ' + endClock}
+              </div>
+            )}
+          </div>
+          <div className="flex-1 min-w-0 flex flex-wrap items-center gap-2">
+            {T.target ? (
+              <>
+                {finished ? (
+                  <>
+                    <button type="button" className="btn btn-sm" style={{ background: '#fff', color: 'var(--ink)' }} onClick={() => snooze(10)}>Snooze 10 min</button>
+                    <button type="button" className="btn btn-sm" style={{ background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,0.7)' }} onClick={clear}>Dismiss</button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className="btn btn-sm" onClick={() => snooze(Math.max(1, Math.ceil(remaining / 60000) + 5))}>Add 5 min</button>
+                    <button type="button" className="btn btn-sm" onClick={clear}>Stop</button>
+                  </>
+                )}
+              </>
+            ) : null}
+            {!collapsed && PRESETS.map((p) => (
+              <button key={p.label} type="button" className="btn btn-sm" style={finished ? { background: 'rgba(255,255,255,0.15)', color: '#fff', borderColor: 'rgba(255,255,255,0.5)' } : null} onClick={() => startTimer(p.min, p.label)}>{p.label}</button>
+            ))}
+            {!collapsed && (
+              <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); const m = num(custom); if (m > 0) { startTimer(m, 'Custom ' + gfmt(m) + ' min'); setCustom(''); } }}>
+                <label htmlFor="timer-custom" className="sr-only">Custom minutes</label>
+                <input id="timer-custom" type="number" inputMode="numeric" min="1" placeholder="min" value={custom} onChange={(e) => setCustom(e.target.value)} style={{ width: '4.5rem', padding: '0.3rem 0.5rem', fontSize: '0.8125rem' }} />
+                <button type="submit" className="btn btn-sm" style={finished ? { background: 'rgba(255,255,255,0.15)', color: '#fff', borderColor: 'rgba(255,255,255,0.5)' } : null}>Start</button>
+              </form>
+            )}
+          </div>
+          <button type="button" className="btn btn-sm" style={finished ? { background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,0.5)' } : null} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>{collapsed ? 'Show presets' : 'Hide presets'}</button>
+        </div>
+        {T.target && !finished && (
+          <div className="bar mb-0" style={{ borderRadius: 0, height: 3, margin: '0 -1rem' }}><div style={{ width: progress + '%' }} /></div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Modals ---------- */
+function Modal({ title, onClose, children, wide }) {
+  useEffect(() => {
+    const h = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(31,31,31,0.45)' }} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div role="dialog" aria-modal="true" aria-label={title} className="w-full max-h-[90vh] overflow-auto p-6" style={{ background: 'var(--paper)', borderRadius: 6, maxWidth: wide ? '40rem' : '28rem' }}>
+        <h2 className="text-2xl mb-3">{title}</h2>
+        {children}
+      </div>
+    </div>
+  );
+}
+function ResetModal({ app, onClose }) {
+  return (
+    <Modal title="Reset all progress?" onClose={onClose}>
+      <p className="text-[0.95rem] leading-relaxed muted">This clears checked tasks, notes, calculator inputs, the checklist and the timer, and returns every tab to its defaults. It cannot be undone. Use Backup first if you want a copy.</p>
+      <div className="flex justify-end gap-2 mt-6">
+        <button type="button" className="btn" onClick={onClose}>Keep my progress</button>
+        <button type="button" className="btn btn-danger" onClick={() => { app.reset(); onClose(); }}>Reset everything</button>
+      </div>
+    </Modal>
+  );
+}
+function BackupModal({ app, onClose }) {
+  const json = useMemo(() => JSON.stringify({ app: 'sourdough-companion', version: 1, exportedAt: new Date().toISOString(), state: app.state }, null, 2), [app.state]);
+  const [text, setText] = useState('');
+  const [msg, setMsg] = useState('');
+  const fileRef = useRef(null);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(json); setMsg('Copied to clipboard.'); return; } catch (e) {}
+    try {
+      const ta = document.getElementById('backup-out'); ta.select(); const ok = document.execCommand('copy');
+      setMsg(ok ? 'Copied to clipboard.' : 'Select the text above and copy it manually.');
+    } catch (e) { setMsg('Select the text above and copy it manually.'); }
+  };
+  const download = () => {
+    try {
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'sourdough-backup.json';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMsg('Download started. If nothing downloads, use Copy instead.');
+    } catch (e) { setMsg('Download is not available here. Use Copy instead.'); }
+  };
+  const restore = (raw) => {
+    try {
+      const data = JSON.parse(raw);
+      const st = data && data.state ? data.state : data;
+      if (!st || typeof st !== 'object' || Array.isArray(st)) throw new Error('bad');
+      app.replace(st);
+      setMsg('Backup restored.'); setText('');
+    } catch (e) { setMsg('That is not a valid backup. Paste the full JSON from a previous backup.'); }
+  };
+  const onFile = (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const rd = new FileReader(); rd.onload = () => restore(String(rd.result)); rd.onerror = () => setMsg('Could not read that file.'); rd.readAsText(f);
+    e.target.value = '';
+  };
+  return (
+    <Modal title="Backup and restore" onClose={onClose} wide>
+      <p className="label mb-1.5">Backup</p>
+      <textarea id="backup-out" readOnly rows={6} value={json} style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: '0.75rem' }} aria-label="Backup JSON" />
+      <div className="flex flex-wrap gap-2 mt-2">
+        <button type="button" className="btn btn-solid" onClick={copy}>Copy JSON</button>
+        <button type="button" className="btn" onClick={download}>Download .json</button>
+      </div>
+      <div className="rule my-5" />
+      <p className="label mb-1.5">Restore</p>
+      <textarea id="backup-in" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste backup JSON here" aria-label="Paste backup JSON" style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: '0.75rem' }} />
+      <div className="flex flex-wrap gap-2 mt-2">
+        <button type="button" className="btn btn-terra" disabled={!text.trim()} style={!text.trim() ? { opacity: 0.45, cursor: 'default' } : null} onClick={() => restore(text)}>Restore from pasted text</button>
+        <button type="button" className="btn" onClick={() => fileRef.current && fileRef.current.click()}>Choose file…</button>
+        <input ref={fileRef} type="file" accept=".json,application/json" className="sr-only" onChange={onFile} aria-label="Choose backup file" />
+      </div>
+      <p className="text-sm mt-3 min-h-[1.25rem]" role="status" style={{ color: 'var(--muted)' }}>{msg}</p>
+      <div className="flex justify-end mt-4"><button type="button" className="btn" onClick={onClose}>Close</button></div>
+    </Modal>
+  );
+}
+
+/* ---------- Shell ---------- */
+const TABS = [
+  { id: 'tracker', n: 1, label: 'Starter Tracker' },
+  { id: 'feed', n: 2, label: 'Feeding Calculator' },
+  { id: 'bread', n: 3, label: 'Bread Dough Calculator' },
+  { id: 'trouble', n: 4, label: 'Troubleshooter' },
+  { id: 'maint', n: 5, label: 'Maintenance' },
+];
+function App() {
+  const app = useApp();
+  const { state, status, persistent } = app;
+  const [modal, setModal] = useState(null);
+  const tab = TABS.some((t) => t.id === state.tab) ? state.tab : 'tracker';
+  const savedText = status === 'saving' ? 'Saving…' : persistent ? 'Saved' : 'Saved (this session)';
+
+  return (
+    <div className="min-h-full flex flex-col">
+      <header className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-8 pb-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="label mb-1">Bob's Red Mill Artisan Bread Flour · {KITCHEN}</p>
+            <h1 className="text-4xl sm:text-5xl leading-none">Sourdough Companion</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs muted mr-1 inline-flex items-center gap-1.5" role="status" aria-live="polite"
+              title={persistent ? 'Progress is saved in this browser.' : 'Browser storage is unavailable, so progress is kept only until you close the page.'}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: status === 'saving' ? 'var(--wheat)' : persistent ? 'var(--sage)' : 'var(--wheat)', display: 'inline-block' }} />
+              {savedText}
+            </span>
+            <button type="button" className="btn btn-sm" onClick={() => setModal('backup')}>Backup / Restore JSON</button>
+            <button type="button" className="btn btn-sm" onClick={() => setModal('reset')}>Reset Progress</button>
+          </div>
+        </div>
+        <p className="text-sm muted mt-3">Spring water at {WATER} for feedings and mixing. Grams and °F / °C throughout.</p>
+      </header>
+
+      <nav className="max-w-5xl w-full mx-auto px-4 sm:px-6" aria-label="Sections" style={{ borderBottom: '1px solid var(--line)' }}>
+        <div className="rail flex" role="tablist">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" role="tab" id={'tab-' + t.id} aria-selected={tab === t.id} aria-controls="panel" className="tab" onClick={() => app.set({ tab: t.id })}>
+              <span className="num muted mr-1.5">{t.n}</span>{t.label}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <main id="panel" role="tabpanel" aria-labelledby={'tab-' + tab} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-8" style={{ paddingBottom: '11rem' }}>
+        {tab === 'tracker' && <TrackerTab app={app} />}
+        {tab === 'feed' && <FeedTab app={app} />}
+        {tab === 'bread' && <BreadTab app={app} />}
+        {tab === 'trouble' && <TroubleTab />}
+        {tab === 'maint' && <MaintTab app={app} />}
+      </main>
+
+      <TimerBar app={app} />
+      {modal === 'reset' && <ResetModal app={app} onClose={() => setModal(null)} />}
+      {modal === 'backup' && <BackupModal app={app} onClose={() => setModal(null)} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+<script>
+  setTimeout(function () {
+    var r = document.getElementById('root');
+    if (r && r.textContent.indexOf('Loading Sourdough Companion') === 0) {
+      r.innerHTML = '<p style="padding:2rem;font-family:system-ui;max-width:32rem">The app could not start. It loads React, Babel and Tailwind from a CDN, so it needs an internet connection the first time it opens.</p>';
+    }
+  }, 8000);
+</script>
+</body>
+</html>
